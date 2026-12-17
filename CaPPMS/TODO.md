@@ -3,12 +3,12 @@
 Working plan for this project. Items move down the list as they complete.
 
 ## In Progress
-- feat/cappms-status-sort-fix — pending-first project list sort; build green.
+- (nothing in flight)
 
 ## Next
 - [x] Baseline: `dotnet restore`, `dotnet build`, `dotnet test` from CaPPMS/ — confirm clean state (branch feat/cappms-baseline; done — 0 errors, 0 warnings, 115/115 tests pass on Linux)
-- [x] Cross-platform DB path normalization: fix `DBOperationsService` ctor so `data\StudentReviews.db` (from appsettings.json) resolves to a real `data/` subfolder on Linux as it does on Windows (branch feat/cappms-cross-platform-db-path; done — 115/115 tests pass, build clean)
-- [ ] Run locally (`dotnet run` in site/) — confirm it boots and the main pages work
+- [x] Cross-platform DB path normalization: fix `DBOperationsService` ctor so `data\StudentReviews.db` (from appsettings.json) resolves to a real `data/` subfolder on Linux as it does on Windows (branch feat/cappms-cross-platform-db-path; done — regression test added, 116/116 tests pass, build clean; commits 9f0a37f + 665fff1)
+- [x] Run locally (`dotnet run` in site/) — confirm it boots and the main pages work (done in sandbox — boots clean with no exceptions, all 10 routes return 200, SignalR negotiate OK; DB fix proven by regression test. NOTE: interactive Blazor-circuit rendering not verifiable from sandbox (no browser access to container) — worth a final visual pass on Windows)
 
 ## Backlog
 - [ ] Bug: `InvalidOperationException` "Missing `<MudPopoverProvider />`, please add it to your layout" — MudBlazor popovers throw at runtime when the provider is absent from the component tree (error page + stack trace via PopoverService.CreatePopoverAsync captured in screenshot). Add `<MudPopoverProvider />` to App/layout and confirm no other components depend on implicit context.
@@ -123,8 +123,8 @@ Grounded in files I actually read: `ProjectList.razor`, `Shared/ProjectTable.raz
 
 ### Phase 1 – Bug fixes: test first exposed in unit tests, then fix
 (reprioritized from both lists after teardown)
-- [ ] ProjectTable pagination dead (page never advanced); wire page advance + total range ("Showing X–Y of Z items"). — fixed via branch feat/cappms-phase-1-pagination-fix merged into developmer as PR #282.
-- [ ] Status alphabetical sort buries "New" last → pending-first ordering / filter defaulting to New.
+- [x] ProjectTable pagination dead (page never advanced); wire page advance + total range ("Showing X–Y of Z items"). — fixed via branch feat/cappms-phase-1-pagination-fix merged into developmer as PR #282.
+- [x] Status alphabetical sort buries "New" last → pending-first ordering / filter defaulting to New. — fixed via branch feat/cappms-status-sort-fix merged as PR #283.
 - [ ] Filter box below table; move above and add submitter contact column/filter if model supports it.
 - [ ] Authorization gaps: review actions reachable anonymously despite identity configured in Startup — guard list/actions or show explicit "log in to review" prompt.
 - [ ] Relative login links 404 on nested routes → route-rooted/absolute URLs.
