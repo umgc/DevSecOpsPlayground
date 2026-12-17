@@ -236,7 +236,7 @@
         {
             await this.GraphClient.Users[user.Id].Request().DeleteAsync();
             Debug.WriteLine($"Student {user.UserPrincipalName} has removed themselves.");
-            NavigationManager.NavigateTo("MicrosoftIdentity/Account/SignOut");
+            NavigationManager.NavigateTo(NavigationManager.ToAbsoluteUri("MicrosoftIdentity/Account/SignOut").ToString());
             return;
         }
 

@@ -2,6 +2,7 @@
 @using CaPPMS.Model
 @inject ProjectManagerService ProjectManager
 
+@attribute [Authorize]
 @page "/projectlist"
 
     <CascadingAuthenticationState>
