@@ -6,7 +6,8 @@ Working plan for this project. Items move down the list as they complete.
 - feat/cappms-status-sort-fix — pending-first project list sort; build green.
 
 ## Next
-- [ ] Baseline: `dotnet restore`, `dotnet build`, `dotnet test` from CaPPMS/ — confirm clean state
+- [x] Baseline: `dotnet restore`, `dotnet build`, `dotnet test` from CaPPMS/ — confirm clean state (branch feat/cappms-baseline; done — 0 errors, 0 warnings, 115/115 tests pass on Linux)
+- [x] Cross-platform DB path normalization: fix `DBOperationsService` ctor so `data\StudentReviews.db` (from appsettings.json) resolves to a real `data/` subfolder on Linux as it does on Windows (branch feat/cappms-cross-platform-db-path; done — 115/115 tests pass, build clean)
 - [ ] Run locally (`dotnet run` in site/) — confirm it boots and the main pages work
 
 ## Backlog
