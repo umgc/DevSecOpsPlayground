@@ -9,15 +9,21 @@
 
 @inject ProjectManagerService ProjectManager
 
+<div class="filter-container mb-2">
+    <MudTextField T="string" @bind-Value="filter" Label="Filter projects" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" />
+</div>
+
 <MudTable Items="PagedItems" Class="@CssClass" Dense="true">
     <HeaderContent>
         <MudTr>
+            <MudTh />
             <MudTh Style="cursor:pointer" @onclick="() => SortByColumn(nameof(ProjectInformation.ProjectTitle))">
                 Project Title
             </MudTh>
             <MudTh Style="cursor:pointer" @onclick="() => SortByColumn(nameof(ProjectInformation.ProjectDescription))">
                 Project Description
             </MudTh>
+            <MudTh>Submitter</MudTh>
             <MudTh Style="cursor:pointer" @onclick="() => SortByColumn(nameof(ProjectInformation.Status))">
                 Status
             </MudTh>
@@ -32,15 +38,19 @@
             </MudTd>
             <MudTd>@item.ProjectTitle</MudTd>
             <MudTd>@item.ProjectDescription</MudTd>
+            <MudTd>
+                <div>@item.FirstName @item.LastName</div>
+                @if (!string.IsNullOrWhiteSpace(item.Email))
+                {
+                    <div class="text-body-2">@item.Email</div>
+                }
+            </MudTd>
             <MudTd>@item.Status</MudTd>
         </MudTr>
     </RowTemplate>
 
 </MudTable>
 
-<div class="filter-container">
-    <MudTextField T="string" @bind-Value="filter" Label="Filter projects" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" />
-</div>
 <div class="pagination">
     @if (TotalCount > 0)
     {
@@ -83,7 +93,11 @@
             : SortedItems.Where(p =>
                 (p.ProjectTitle?.Contains(filter, StringComparison.OrdinalIgnoreCase) ?? false) ||
                 (p.ProjectDescription?.Contains(filter, StringComparison.OrdinalIgnoreCase) ?? false) ||
-                (p.Status?.Contains(filter, StringComparison.OrdinalIgnoreCase) ?? false));
+                (p.Status?.Contains(filter, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (p.FirstName?.Contains(filter, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (p.LastName?.Contains(filter, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (p.Email?.Contains(filter, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (p.Phone?.Contains(filter, StringComparison.OrdinalIgnoreCase) ?? false));
 
     private IEnumerable<ProjectInformation> PagedItems =>
         FilteredItems.Skip((page - 1) * pageSize).Take(pageSize);

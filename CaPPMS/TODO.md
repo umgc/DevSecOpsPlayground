@@ -125,7 +125,7 @@ Grounded in files I actually read: `ProjectList.razor`, `Shared/ProjectTable.raz
 (reprioritized from both lists after teardown)
 - [x] ProjectTable pagination dead (page never advanced); wire page advance + total range ("Showing X–Y of Z items"). — fixed via branch feat/cappms-phase-1-pagination-fix merged into developmer as PR #282.
 - [x] Status alphabetical sort buries "New" last → pending-first ordering / filter defaulting to New. — fixed via branch feat/cappms-status-sort-fix merged as PR #283.
-- [ ] Filter box below table; move above and add submitter contact column/filter if model supports it.
+- [x] Filter box below table; move above and add submitter contact column/filter if model supports it. — done: `ProjectTable.razor` filter moved above the table; new Submitter column (name + email) added; filter now also matches FirstName/LastName/Email/Phone; also fixed header/row column mismatch (toggle column had no header cell). Build clean, 116/116 tests, app boots with routes 200.
 - [ ] Authorization gaps: review actions reachable anonymously despite identity configured in Startup — guard list/actions or show explicit "log in to review" prompt.
 - [ ] Relative login links 404 on nested routes → route-rooted/absolute URLs.
 
