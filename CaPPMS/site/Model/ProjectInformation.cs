@@ -24,21 +24,96 @@ namespace CaPPMS.Model
 
         private string projectTitle = string.Empty;
 
-        private string videoLink = string.Empty;
+        private IList<ProjectLink> links = new List<ProjectLink>();
 
+        /// <summary>
+        /// All typed links carried by this project — any number of them, of any
+        /// type (see <see cref="LinkType"/>). This is the source of truth for
+        /// project links. The legacy <see cref="Url"/>, <see cref="Github"/> and
+        /// <see cref="VideoLink"/> properties are shims over the first link of
+        /// the matching type, kept so existing project files (which only carry
+        /// those keys) load unchanged and older consumers keep working.
+        /// </summary>
         [Export(true)]
+        [DisplayName("Project Links")]
+        [Browsable(false)]
+        public IList<ProjectLink> Links
+        {
+            get
+            {
+                return this.links;
+            }
+            set
+            {
+                this.links = value ?? new List<ProjectLink>();
+            }
+        }
+
+        /// <summary>
+        /// Returns the URL of the first link of the given type, or an empty
+        /// string when the project carries no link of that type.
+        /// </summary>
+        private string GetFirstLinkUrl(LinkType type)
+        {
+            foreach (ProjectLink link in this.links)
+            {
+                if (link.Type == type)
+                {
+                    return link.Url ?? string.Empty;
+                }
+            }
+
+            return string.Empty;
+        }
+
+        /// <summary>
+        /// Backs the legacy link properties: updates the first link of the given
+        /// type, or removes it when <paramref name="value"/> is null/empty. A
+        /// non-empty value with no existing link of that type appends a new one.
+        /// </summary>
+        private void SetFirstLinkUrl(LinkType type, string? value)
+        {
+            ProjectLink? existing = null;
+            foreach (ProjectLink link in this.links)
+            {
+                if (link.Type == type)
+                {
+                    existing = link;
+                    break;
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                if (existing != null)
+                {
+                    this.links.Remove(existing);
+                }
+            }
+            else if (existing != null)
+            {
+                existing.Url = value;
+            }
+            else
+            {
+                this.links.Add(new ProjectLink(type, value));
+            }
+
+            this.IsDirty = true;
+        }
+
+        [Export(false)]
         [DisplayName("Video Link")]
         [Browsable(true)]
         public string VideoLink
         {
             get
             {
-                return this.videoLink;
+                return GetFirstLinkUrl(LinkType.Video);
             }
             set
             {
-                this.videoLink = value;
-                this.IsDirty = true;
+                SetFirstLinkUrl(LinkType.Video, value);
             }
         }
 
@@ -117,27 +192,22 @@ namespace CaPPMS.Model
             }
         }
       
-        private string url = string.Empty;
-
-        [Export(true)]
+        [Export(false)]
         [DisplayName("Project Website")]
         [Browsable(true)]
         public string Url
         {
             get
             {
-                return this.url;
+                return GetFirstLinkUrl(LinkType.Website);
             }
             set
             {
-                this.url = value;
-                this.IsDirty = true;
+                SetFirstLinkUrl(LinkType.Website, value);
             }
         }
 
-        private string gitUrl = string.Empty;
-
-        [Export(true)]
+        [Export(false)]
         [DisplayName("GitHub")]
         [Browsable(true)]
         [SpanIcon("fab fa-github", true)]
@@ -145,12 +215,11 @@ namespace CaPPMS.Model
         {
             get
             {
-                return this.gitUrl;
+                return GetFirstLinkUrl(LinkType.GitHub);
             }
             set
             {
-                this.gitUrl = value;
-                this.IsDirty = true;
+                SetFirstLinkUrl(LinkType.GitHub, value);
             }
         }
 

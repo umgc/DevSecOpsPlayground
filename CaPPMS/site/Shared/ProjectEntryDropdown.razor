@@ -1,4 +1,5 @@
 ﻿@using CaPPMS.Model
+@using System.Linq
 @namespace CaPPMS.Shared
 
 <style>
@@ -36,14 +37,13 @@
                             <td style="padding-top:0px;">@ProjectInformation.ProjectDescription</td>
                         </tr>
 
-                        <tr>
-                            <td style="padding-top:0px;">Website Link:</td>
-                            <td style="padding-top:0px;"><a href="@ProjectInformation.Url" target="_blank" rel="noopener noreferrer">@ProjectInformation.Url</a></td>
-                        </tr>
-                        <tr>
-                            <td style="padding-top:0px;">GitHub Link:</td>
-                            <td style="padding-top:0px;"><a href="@ProjectInformation.Github" target="_blank" rel="noopener noreferrer">@ProjectInformation.Github</a></td>
-                        </tr>
+                        @foreach (ProjectLink link in ProjectInformation.Links.Where(link => !string.IsNullOrWhiteSpace(link.Url)))
+                        {
+                            <tr>
+                                <td style="padding-top:0px;"><i class="@link.IconClass"></i> @link.DisplayName:</td>
+                                <td style="padding-top:0px;"><a href="@link.Url" target="_blank" rel="noopener noreferrer">@link.Url</a></td>
+                            </tr>
+                        }
                     </table>
                 </td>
             </tr>

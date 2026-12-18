@@ -241,6 +241,35 @@ namespace CaPPMS.Data
                         continue;
                     }
 
+                    // Links are a collection: render every non-empty link as its
+                    // own titled line instead of one scalar value per field.
+                    if (exportedField.Item2 is IEnumerable<ProjectLink> projectLinks)
+                    {
+                        var projectLinkList = projectLinks
+                            .Where(projectLink => projectLink != null && !string.IsNullOrWhiteSpace(projectLink.Url))
+                            .ToList();
+
+                        if (projectLinkList.Count == 0)
+                        {
+                            continue;
+                        }
+
+                        var linksTitleChunk = new Chunk($"{exportedField.Item1}:", headLineFont);
+                        linksTitleChunk.SetUnderline(2f, -2f);
+                        var linksTitle = new Paragraph(linksTitleChunk);
+                        linksTitle.SpacingAfter = 1f;
+                        pdf.Add(linksTitle);
+
+                        foreach (var projectLink in projectLinkList)
+                        {
+                            var linkItem = new Paragraph($"\t\t{projectLink.DisplayName}: {projectLink.Url}", bodyFont);
+                            linkItem.SpacingAfter = 1f;
+                            pdf.Add(linkItem);
+                        }
+
+                        continue;
+                    }
+
                     if (string.IsNullOrEmpty(exportedField.Item2.ToString()))
                     {
                         continue;
