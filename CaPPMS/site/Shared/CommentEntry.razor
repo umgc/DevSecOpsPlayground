@@ -7,7 +7,7 @@
         <div class="card-title p-2">
             <div class="row">Author:@(this.IsAuthenticated ? comment.UserEmail : new String('*', 10))</div>
             <div class="row">
-                @if (this.IsAuthenticated)
+                @if (this.CanDelete)
                 {
                     <ConfirmationDialogBox Command="Delete"
                                            Prompt="Are you sure you want to delete?"
@@ -24,12 +24,24 @@
 @code {
     [Parameter] public Comment comment { get; set; } = new();
     [Parameter] public bool IsAuthenticated { get; set; }
+    [Parameter] public string CurrentUserEmail { get; set; } = string.Empty;
 
     private ICommentManager CommentManager => ProjectManager;
+
+    // Only the author of a comment may delete it. Compare case-insensitively and
+    // ignore whitespace; empty/anonymous authors are never deletable this way.
+    private bool CanDelete =>
+        IsAuthenticated &&
+        !string.IsNullOrWhiteSpace(comment.UserEmail) &&
+        string.Equals(comment.UserEmail.Trim(), CurrentUserEmail.Trim(), StringComparison.OrdinalIgnoreCase);
 
     private void DeleteComment(bool confirmed)
     {
         if (!confirmed)
+        {
+            return;
+        }
+        if (!CanDelete)
         {
             return;
         }
