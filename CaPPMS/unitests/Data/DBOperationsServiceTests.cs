@@ -298,6 +298,41 @@ namespace CaPPMSTests.Data
             Assert.IsTrue(File.Exists(dbPath), "Database file should be created by EnsureDbExistsAsync.");
         }
 
+        [TestMethod()]
+        public async Task EnsureDbExistsAsync_WithWindowsBackslashPath_CreatesDatabaseInSubfolder()
+        {
+            // Regression test: a Windows-style relative path (e.g. "data\StudentReviews.db"
+            // from appsettings.json) must be normalized to forward slashes so it resolves
+            // to a real subfolder on Linux, instead of becoming a literal backslash filename.
+            var dbName = $"test-backslash-{Guid.NewGuid():N}.db";
+            var windowsStylePath = $"test-data\\{dbName}";
+            var service = new DBOperationsService(windowsStylePath, NullLogger<DBOperationsService>.Instance);
+
+            try
+            {
+                await service.EnsureDbExistsAsync();
+
+                var expectedPath = Path.Combine(AppContext.BaseDirectory, "test-data", dbName);
+                Assert.IsTrue(File.Exists(expectedPath),
+                    "Database should be created in the normalized subfolder, not as a literal backslash filename.");
+
+                // On Windows '\' is the path separator, so a "literal backslash" path
+                // resolves to the same file as the normalized one — this assertion only
+                // means something on Unix, where '\' is a legal filename character.
+                if (!OperatingSystem.IsWindows())
+                {
+                    var literalBackslashPath = Path.Combine(AppContext.BaseDirectory, $"test-data\\{dbName}");
+                    Assert.IsFalse(File.Exists(literalBackslashPath),
+                        "No database file with a literal backslash in its name should be created.");
+                }
+            }
+            finally
+            {
+                try { Directory.Delete(Path.Combine(AppContext.BaseDirectory, "test-data"), true); }
+                catch (IOException) { }
+            }
+        }
+
         #endregion
     }
 }

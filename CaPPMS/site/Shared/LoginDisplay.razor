@@ -1,13 +1,21 @@
-﻿<AuthorizeView>
+﻿@inject NavigationManager NavigationManager
+<AuthorizeView>
     <Authorized>
         <span class="color:red">&nbsp;
             <span class="fas fa-lock-open"></span> @context.User.Identity?.Name
-            <a class="btn" href="MicrosoftIdentity/Account/SignOut">Log out</a>
+            <a class="btn" href="@SignOutUrl">Log out</a>
         </span>
     </Authorized>
     <NotAuthorized>
         <span>&nbsp;
-            <span class="fas fa-user-lock"></span> <a class="btn" href="MicrosoftIdentity/Account/SignIn">Log in</a>
+            <span class="fas fa-user-lock"></span> <a class="btn" href="@SignInUrl">Log in</a>
         </span>
     </NotAuthorized>
 </AuthorizeView>
+
+@code {
+    // Route-rooted absolute URLs: relative hrefs like "MicrosoftIdentity/Account/SignIn"
+    // resolve against the current path and break on nested routes (e.g. /StudentReviews/MyRatings).
+    private string SignInUrl => NavigationManager.ToAbsoluteUri("MicrosoftIdentity/Account/SignIn").ToString();
+    private string SignOutUrl => NavigationManager.ToAbsoluteUri("MicrosoftIdentity/Account/SignOut").ToString();
+}

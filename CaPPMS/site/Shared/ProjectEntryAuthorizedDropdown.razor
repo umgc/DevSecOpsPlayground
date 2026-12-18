@@ -116,16 +116,32 @@
                         <h6><b>Project Links</b></h6>
                         <table>
                             <tr>
-                                <td style="padding-top:0px;">Website Link:</td>
-                                <td style="padding-top:0px;">GitHub Link:</td>
-                                <td style="padding-top:0px;">Video Link:</td>
+                                <td style="padding-top:0px;">Type:</td>
+                                <td style="padding-top:0px;">URL:</td>
+                                <td style="padding-top:0px;"></td>
                             </tr>
+                            @foreach (ProjectLink link in infoPlaceholder.Links)
+                            {
+                                <tr>
+                                    <td style="padding-top:0px;">
+                                        <InputSelect @bind-Value="link.Type">
+                                            @foreach (LinkType linkType in Enum.GetValues<LinkType>())
+                                            {
+                                                <option value="@linkType">@linkType</option>
+                                            }
+                                        </InputSelect>
+                                    </td>
+                                    <td style="padding-top:0px;"><InputText @bind-Value="link.Url" /></td>
+                                    <td style="padding-top:0px;">
+                                        <button type="button" class="btn btn-sm btn-outline-danger" @onclick="@(() => infoPlaceholder.Links.Remove(link))">Remove</button>
+                                    </td>
+                                </tr>
+                            }
                             <tr>
-                                <td style="padding-top:0px;"><InputText @bind-Value="infoPlaceholder.Url" /></td>
-                                <td style="padding-top:0px;"><InputText @bind-Value="infoPlaceholder.Github" /></td>
-                                <td style="padding-top:0px;"><InputText @bind-Value="infoPlaceholder.VideoLink" /></td>
+                                <td colspan="3" style="padding-top:4px;">
+                                    <button type="button" class="btn btn-sm btn-secondary" @onclick="@(() => infoPlaceholder.Links.Add(new ProjectLink()))">Add Link</button>
+                                </td>
                             </tr>
-
                         </table>
 
                     </td>
@@ -327,11 +343,13 @@
         }
 
         infoPlaceholder = new ProjectInformation();
-        infoPlaceholder.VideoLink = _projectInformation.VideoLink;
+        // Deep-copy the links so edits stay on the placeholder until Update is confirmed.
+        foreach (ProjectLink link in _projectInformation.Links)
+        {
+            infoPlaceholder.Links.Add(new ProjectLink(link.Type, link.Url, link.Label));
+        }
         infoPlaceholder.ProjectTitle = _projectInformation.ProjectTitle;
         infoPlaceholder.ProjectDescription = _projectInformation.ProjectDescription;
-        infoPlaceholder.Url = _projectInformation.Url;
-        infoPlaceholder.Github = _projectInformation.Github;
         infoPlaceholder.FirstName = _projectInformation.FirstName;
         infoPlaceholder.LastName = _projectInformation.LastName;
         infoPlaceholder.Email = _projectInformation.Email;
@@ -409,11 +427,8 @@
             return;
         }
 
-        _projectInformation.VideoLink = infoPlaceholder.VideoLink;
         _projectInformation.ProjectTitle = infoPlaceholder.ProjectTitle;
         _projectInformation.ProjectDescription = infoPlaceholder.ProjectDescription;
-        _projectInformation.Url = infoPlaceholder.Url;
-        _projectInformation.Github = infoPlaceholder.Github;
         _projectInformation.FirstName = infoPlaceholder.FirstName;
         _projectInformation.LastName = infoPlaceholder.LastName;
         _projectInformation.Email = infoPlaceholder.Email;
@@ -423,26 +438,27 @@
         _projectInformation.SponsorEmail = infoPlaceholder.SponsorEmail;
         _projectInformation.SponsorPhone = infoPlaceholder.SponsorPhone;
 
+        // Replace the project's links with cleaned-up copies of the placeholder's
+        // links: drop empty rows and normalize schemeless URLs to https.
+        _projectInformation.Links.Clear();
+        foreach (ProjectLink projectLink in infoPlaceholder.Links)
+        {
+            if (string.IsNullOrWhiteSpace(projectLink.Url))
+            {
+                continue;
+            }
+
+            string url = projectLink.Url.Trim();
+            if (!url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
+                !url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            {
+                url = "https://" + url;
+            }
+
+            _projectInformation.Links.Add(new ProjectLink(projectLink.Type, url, projectLink.Label));
+        }
+
         string link = "";
-        if ((!ProjectInformation.Url.StartsWith("http://") && !ProjectInformation.Url.StartsWith("https://")) && ProjectInformation.Url.Length != 0)
-        {
-            link = "https://" + ProjectInformation.Url;
-            ProjectInformation.Url = "";
-            ProjectInformation.Url = link;
-        }
-
-        if ((!ProjectInformation.Github.StartsWith("http://") && !ProjectInformation.Github.StartsWith("https://")) && ProjectInformation.Github.Length != 0)
-        {
-            link = "https://" + ProjectInformation.Github;
-            ProjectInformation.Github = link;
-        }
-
-        if ((!ProjectInformation.VideoLink.StartsWith("http://") && !ProjectInformation.VideoLink.StartsWith("https://")) && ProjectInformation.VideoLink.Length != 0)
-        {
-            link = "https://" + ProjectInformation.VideoLink;
-            ProjectInformation.VideoLink = link;
-        }
-
         foreach (CompletedProjectDocumentation proj in ProjectInformation.CompletedDocuments)
         {
             if ((!proj.WebsiteLink.StartsWith("http://") && !proj.WebsiteLink.StartsWith("https://")) && proj.WebsiteLink.Length != 0)

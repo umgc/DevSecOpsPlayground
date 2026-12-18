@@ -5,7 +5,9 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Authorization;
 using CaPPMS.Data;
+using CaPPMS.Extensions;
 using CaPPMS.Model;
 
 namespace CaPPMS.Pages
@@ -13,7 +15,9 @@ namespace CaPPMS.Pages
     /// <summary>
     /// Downloads all project attachments for a given cohort (class) as a single zip archive.
     /// Route: /download/cohort/{classId}
+    /// Bulk PII export — restricted to admins (no UI link; URL-reachable only).
     /// </summary>
+    [Authorize]
     public class DownloadCohortModel : PageModel
     {
         private readonly ProjectManagerService projectManager;
@@ -25,6 +29,11 @@ namespace CaPPMS.Pages
 
         public async Task<IActionResult> OnGetAsync(long classId)
         {
+            if (!User.IsAdmin())
+            {
+                return Forbid();
+            }
+
             var cohortProjects = projectManager.ProjectIdeas
                 .Values
                 .Where(p => p.ClassId == classId)

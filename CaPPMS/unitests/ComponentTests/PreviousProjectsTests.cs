@@ -182,6 +182,36 @@ namespace CaPPMSTests.ComponentTests
         }
 
         [TestMethod]
+        public void PreviousProjectsRendersTypedLinksWithCustomLabels()
+        {
+            // Arrange: project carrying links beyond the legacy GitHub/Website pair.
+            var projectManager = new ProjectManagerService("previousprojects-typedlinks-test.json");
+            var idea = new ProjectInformation
+            {
+                ProjectTitle = "Typed Links Project",
+                ProjectDescription = "A project with typed links.",
+                Status = "Complete",
+                SemesterTerm = "Spring",
+                SemesterYear = "2026"
+            };
+            idea.Links.Add(new ProjectLink(LinkType.GitHub, "https://github.com/test/typed"));
+            idea.Links.Add(new ProjectLink(LinkType.Other, "https://demo.example.com", "Demo Day"));
+            Task.Run(async () => await projectManager.AddAsync(idea)).Wait();
+
+            TestContext!.Services.AddSingleton(projectManager);
+
+            // Act: Render the component.
+            var cut = RenderComponent<CaPPMS.Pages.PreviousProjects>();
+
+            // Assert: Every typed link renders with its href, and labels show.
+            var links = cut.FindAll("a").ToList();
+            Assert.IsTrue(links.Any(l => l.GetAttribute("href") == "https://github.com/test/typed"));
+            Assert.IsTrue(links.Any(l => l.GetAttribute("href") == "https://demo.example.com"));
+            Assert.IsTrue(cut.FindAll("b").Any(b => b.TextContent.Contains("Demo Day")));
+            Assert.IsTrue(cut.FindAll("b").Any(b => b.TextContent.Contains("GitHub")));
+        }
+
+        [TestMethod]
         public void PreviousProjectsSearchFiltersResults()
         {
             // Arrange: Register a ProjectManagerService with multiple projects.

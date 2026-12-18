@@ -45,14 +45,15 @@ namespace CaPPMS.Data
         {
             if (string.IsNullOrWhiteSpace(dboperationsFilePath))
             {
-                dboperationsFilePath = @"Data\StudentReviews.db";
+                dboperationsFilePath = Path.Combine("data", "StudentReviews.db");
             }
 
-            // Normalize
-            string fullFilePath = dboperationsFilePath.Replace('/', '\\');
-
-            // Make sure it is a full path
-            fullFilePath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, fullFilePath.Trim('\\')));
+            // Normalize separators to forward slashes so Windows-style input
+            // (e.g. "data\StudentReviews.db" from appsettings.json) resolves to a real
+            // subfolder on Linux, where backslash is a literal filename char rather than
+            // a separator. Path.Combine accepts forward slashes on every platform.
+            string normalized = dboperationsFilePath.Replace('\\', '/');
+            string fullFilePath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, normalized));
 
             // Make sure full path is in expected location
             if (!fullFilePath.StartsWith(AppContext.BaseDirectory, StringComparison.OrdinalIgnoreCase))

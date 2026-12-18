@@ -43,18 +43,11 @@ else
                 </MudCardHeader>
                 <MudCardContent>
                     <p>@idea.ProjectDescription</p>
-                    @if (idea.Github.Length > 0)
+                    @foreach (ProjectLink link in idea.Links.Where(link => !string.IsNullOrWhiteSpace(link.Url)))
                     {
                         <div class="mb-2">
-                            <b>Project GitHub Link: </b>
-                            <a href="@idea.Github" target="_blank" rel="noopener noreferrer">@idea.Github</a>
-                        </div>
-                    }
-                    @if (idea.Url.Length > 0)
-                    {
-                        <div class="mb-2">
-                            <b>Project Website Link: </b>
-                            <a href="@idea.Url" target="_blank" rel="noopener noreferrer">@idea.Url</a>
+                            <i class="@link.IconClass"></i> <b>@link.DisplayName: </b>
+                            <a href="@link.Url" target="_blank" rel="noopener noreferrer">@link.Url</a>
                         </div>
                     }
                 </MudCardContent>
