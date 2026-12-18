@@ -316,9 +316,15 @@ namespace CaPPMSTests.Data
                 Assert.IsTrue(File.Exists(expectedPath),
                     "Database should be created in the normalized subfolder, not as a literal backslash filename.");
 
-                var literalBackslashPath = Path.Combine(AppContext.BaseDirectory, $"test-data\\{dbName}");
-                Assert.IsFalse(File.Exists(literalBackslashPath),
-                    "No database file with a literal backslash in its name should be created.");
+                // On Windows '\' is the path separator, so a "literal backslash" path
+                // resolves to the same file as the normalized one — this assertion only
+                // means something on Unix, where '\' is a legal filename character.
+                if (!OperatingSystem.IsWindows())
+                {
+                    var literalBackslashPath = Path.Combine(AppContext.BaseDirectory, $"test-data\\{dbName}");
+                    Assert.IsFalse(File.Exists(literalBackslashPath),
+                        "No database file with a literal backslash in its name should be created.");
+                }
             }
             finally
             {
