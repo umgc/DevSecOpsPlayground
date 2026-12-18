@@ -3,11 +3,13 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Authorization;
 using CaPPMS.Data;
 using System.IO;
 
 namespace CaPPMS.Pages
 {
+    [Authorize]
     public class DownloadModel : PageModel
     {
         ProjectManagerService projectManager;
