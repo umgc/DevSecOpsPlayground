@@ -67,8 +67,9 @@ a,
 }
 
 tr th {
-    background-color : black;
-    color: yellow;
+    background-color: #f1f3f5;
+    color: #212529;
+    border-bottom: 2px solid #dee2e6;
 }
 
 tr {
